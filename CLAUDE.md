@@ -311,6 +311,9 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
   ni anulan desde la app (se corrigen allá). Lo que no se pudo descontar (producto desconocido, unidad
   distinta) se ve arriba de la lista y en la hoja Registro. Código en `apps-script/Sanidad.gs`.
 - **Más adelante (verlo aparte):** descontar semen y hormonas al cargar un Servicio de IATF.
+- **INDUSCIO duplicado (02/12/2026, v1.29.6, implementación @164):** José creó "INDUSCIO" (sin presentación, 20 ml) con un
+  Ingreso de 50 frascos del 17/11. induscioUnaVez_ (propiedad induscio1) pasó ese ingreso a INDUSCIO 20 ml y borró la fila;
+  INDUSCIO 50 ml e INDUSCIO 20 ml quedan. Borrar un producto = tarea única (la app solo desactiva).
 - **Ojo con la fecha de los conteos (11/11/2026):** el stock arranca en el primer conteo; un consumo de la estancia con
   fecha anterior no se descuenta. Caso: conteo de Brangus Negro Robusto (193, cargado 03/11 9:22 con fecha 03/11) y la
   IATF PRIMAVERA 2026 de L5-L7 con fecha 02/11 → no se descontaba. conteoRobustoUnaVez_ (propiedad conteoRobusto1)

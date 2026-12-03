@@ -896,6 +896,38 @@ function preDesteteKgUnaVez_(ss) {
   });
 }
 
+/** Una sola vez (02/12/2026, pedido de Quique Delfante): "INDUSCIO" (sin presentación, frasco de 20 ml) se creó de más.
+ *  Su único movimiento (Ingreso de 50 frascos del 17/11, José Velázquez) pasa a "INDUSCIO 20 ml" y se borra la fila
+ *  del producto. INDUSCIO 50 ml e INDUSCIO 20 ml no se tocan. */
+function induscioUnaVez_(ss) {
+  const props = props_();
+  if (props.getProperty('induscio1')) return;
+  conLock_(() => {
+    const ahora = new Date();
+    const quien = 'Claude (pedido de Quique Delfante)';
+    const log = [];
+    const destino = 'INDUSCIO 20 ml';
+    if (!leerInsumos_(ss).some((i) => i.nombre === destino)) { props.setProperty('induscio1', 'falta ' + destino); return; }
+    const shM = ss.getSheetByName('Movimientos');
+    const colIns = COLS_MOV.indexOf('Insumo') + 1;
+    leerMovimientos_(ss).forEach((m) => {
+      if (m.insumo.trim() !== 'INDUSCIO') return;
+      shM.getRange(m.fila, colIns).setValue(destino);
+      log.push([ahora, quien, 'Cambio de producto', m.tipo + ' ' + m.cantidad + ' ' + m.unidad + ' del ' + m.fecha + ': INDUSCIO → ' + destino, 'aplicado', m.id]);
+    });
+    const shI = ss.getSheetByName('Insumos');
+    const nombres = shI.getRange(1, 1, shI.getLastRow(), 1).getValues();
+    for (let i = nombres.length - 1; i >= 1; i--) {
+      if (String(nombres[i][0]).trim() !== 'INDUSCIO') continue;
+      shI.deleteRow(i + 1);
+      log.push([ahora, quien, 'Producto eliminado', 'INDUSCIO (Sanidad, frasco de 20 ml, duplicado de ' + destino + ')', 'aplicado', '']);
+    }
+    registrar_(ss, log);
+    if (log.length) reconstruirStock_(ss);
+    props.setProperty('induscio1', ahora.toISOString() + ' (' + log.length + ')');
+  });
+}
+
 function conLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -915,6 +947,7 @@ function doGet() {
   correccionesBeefUnaVez_(SpreadsheetApp.getActive());
   conteoRobustoUnaVez_(SpreadsheetApp.getActive());
   preDesteteKgUnaVez_(SpreadsheetApp.getActive());
+  induscioUnaVez_(SpreadsheetApp.getActive());
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();
   const url = SpreadsheetApp.getActive().getUrl();
@@ -2476,3 +2509,4 @@ function avisoFacturasDiario_() {
     catch (e2) { console.error('Aviso vencimientos: ' + e); }
   }
 }
+
