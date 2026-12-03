@@ -333,6 +333,7 @@ async function leerFacturaElegida(file) {
     fecha: d.fecha_factura || '', numeroFactura: d.numero_factura || '', proveedor: d.proveedor || '', ruc: d.ruc || '',
     electronico: d.electronico || 'No', timbrado: d.timbrado || '', vtoTimbrado: d.vto_timbrado || '',
     moneda, monto: fmtMonto(d.monto, moneda), iva5: fmtMonto(d.iva5, moneda), iva10: fmtMonto(d.iva10, moneda), items: d.items || [],
+    avisos: d.avisos || [],   // lo que el servidor corrigió solo de lo leído (año de la fecha, proveedor ya conocido)
   };
   f.vista = 'form';
   render();
@@ -356,6 +357,7 @@ function htmlFacForm() {
   const credito = x.tipoComprobante === 'Factura Crédito';
   const campo = (id, label, valor, extra) => '<div class="campo"><label for="ff-' + id + '">' + label + '</label><input class="txt" id="ff-' + id + '" value="' + esc(valor) + '"' + (extra || '') + '></div>';
   let h = x.modo === 'nueva' && x.anticipos.length ? '<div class="aviso">💸 Se van a vincular ' + x.anticipos.length + ' anticipo(s) a esta factura.</div>' : '';
+  if (x.modo === 'nueva') (x.avisos || []).forEach((t) => { h += '<div class="aviso">⚠️ ' + esc(t) + '</div>'; });
   h += '<div class="tarjeta"><h3 class="subt">Datos contables</h3>' +
     '<div class="campo"><label for="ff-unidadNegocio">Unidad de negocio</label><select class="txt" id="ff-unidadNegocio">' + opcion('', 'Elegí…', x.unidadNegocio) +
     UNIDADES_NEGOCIO.map((u) => opcion(u, u, x.unidadNegocio)).join('') + '</select></div>' +
@@ -413,6 +415,14 @@ async function guardarFormFac() {
   if (x.modo === 'nueva' && !x.unidadNegocio) { toast('Elegí la Unidad de negocio.', 3000); return; }
   if (x.modo === 'nueva' && !credito && !x.formaPago) { toast('Elegí la Forma de pago.', 3000); return; }
   if (!x.numeroFactura.trim() || !x.proveedor.trim()) { toast('N° de factura y Proveedor son obligatorios.', 3000); return; }
+  // 03/12/2026: una fecha a futuro o de hace más de 3 meses casi siempre es un año mal leído.
+  const diasFecha = diasHastaFac(x.fecha.trim());
+  if (x.modo === 'nueva' && diasFecha !== null && (diasFecha > 7 || diasFecha < -90)) {
+    const ok = await cartel({ icono: '📅', titulo: '¿La fecha es correcta?', si: 'Sí, es correcta', no: 'Corregir',
+      html: '<p>La factura tiene fecha <b>' + esc(x.fecha.trim()) + '</b> (' + (diasFecha > 0 ? 'dentro de ' + diasFecha + ' días' : 'hace ' + (-diasFecha) + ' días') +
+        ').</p><p>Fijate el año en la factura.</p>' });
+    if (!ok) { const el = $('#ff-fecha'); if (el) el.focus(); return; }
+  }
   const d = {
     unidadNegocio: x.unidadNegocio, bienUso: x.bienUso, formaPago: credito ? 'Crédito' : x.formaPago, detalle: x.detalle.trim(),
     tipoComprobante: x.tipoComprobante, diasCredito: x.diasCredito, fecha: x.fecha.trim(), numeroFactura: x.numeroFactura.trim(),

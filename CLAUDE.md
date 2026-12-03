@@ -483,6 +483,19 @@ acceso total.
   Al 06/11 había 2 cargadas dos veces (Chortitzer 006-001-0034030 y Tonina 010-001-0012087, la segunda de cada una por Osmar); el 09/11/2026, con OK
   del usuario, se borraron las de Osmar (Ids 261009170313 y 261019081251, sin comprobantes ni anticipos; carpetas a la papelera).
 
+- **Año mal leído y proveedor único (03/12/2026, v1.29.7, ZA 156):** aunque el prompt le da la fecha de hoy, Gemini siguió
+  leyendo 2024 por 2026 (13 facturas, casi todas de Osmar, una de 2020 y dos de 2023). Ahora en `ZehirutApp/Código.js`:
+  `revisarFechaLeida` (año que no es este ni el anterior → se cambia solo, con aviso amarillo en el formulario),
+  `validarFechaFacturaNueva` en guardarFactura (rechaza otro año o fecha a futuro) y en facturas.js un cartel "¿La fecha es
+  correcta?" si queda a futuro o de hace más de 90 días. Proveedor: `resolverProveedorLeido` busca en catálogo Proveedores +
+  facturas anteriores: RUC conocido → su nombre; mismo RUC sin dígito verificador → RUC y nombre más usados; mismo nombre sin
+  puntuación ni forma societaria (`claveNombreProveedor`: "S.A.C.I." = "SACI" = "SAECI") → RUC y nombre más usados; si cambia
+  el RUC, avisa. Pasó con Chaco Poty (RUC leído 80029756-1, 80029754-3, 80028756-3). El catálogo ya compara RUC normalizado.
+  Corrección única (función temporal en doGet, ya sacada; propiedad FIX_FACTURAS_0312): 16 facturas (13 fechas + Chaco Poty →
+  "CHACO POTY SACI" 80029756-3, Cacique y Covepa al nombre más usado), ítems, vencimientos, calendario, archivo y carpeta en
+  Drive (nombre y mes). Chaco 001-005-0101361 y 001-006-0117627 volvieron a pendientes (la limpieza del 31/10 las había dado
+  por pagadas por el año mal leído). GENETYX 001-001-0005446 (26/06/2026, cargada 03/10) se dejó: la fecha es real.
+
 ## Usuarios (inicio)
 
 - **Quique y Don Enrique** (31/10/2026): el que usa y pide cambios en la app es **Quique Delfante** (su fila se llamaba
