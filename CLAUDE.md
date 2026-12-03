@@ -344,6 +344,11 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
     selector (buscador + factor "1 en la factura = N unidades del stock") o "No es stock". Acción `facturaStock`
     (op asignar / fecha / activar), que pasa por ZA.obtenerDetalleFactura (controla que pueda ver la factura).
   - Corregir la factura recalcula (lo distinto se anula y se carga de nuevo); eliminarla anula sus FAC-.
+  - **Genetyx (03/12/2026, `genetyxFacturasUnaVez_` en Code.gs, propiedad `genetyx3fac`, implementación @178):** las facturas
+    001-001-0006553 (15/10) y 001-001-0007011 (16/11) ya estaban en el stock por ingresos a mano (José 22/10 con "7338" y
+    17/11 sin N°): a esos 14 ingresos se les puso el N° completo, así al cargar las facturas quedan "Ya cargado a mano".
+    Ítems de Genetyx aprendidos por código (GG… → su producto, factor 1; kits K…, conservadoras MT… y 11NITRO = no es stock).
+    Ojo: una `const` global de Code.gs NO puede usar constantes de FacturasStock.gs (carga después): rompe todo el script.
   - No duplica: Ingreso a mano del producto con el mismo N° de factura, o "sin factura" con igual cantidad y ±20 días
     (a ese se le pone el N°) → estado "Ya cargado a mano".
   - Facturas cargadas ANTES del 16/11 no se tocan solas (su stock ya se contó): en su detalle, "Pasar ítems al stock".

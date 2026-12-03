@@ -928,6 +928,62 @@ function induscioUnaVez_(ss) {
   });
 }
 
+/** Una sola vez (03/12/2026, pedido de Quique Delfante): facturas Genetyx 001-001-0006553 (15/10) y 001-001-0007011
+ *  (16/11) ya estaban en el stock por ingresos a mano (José Velázquez 22/10 con "7338", y 17/11 sin N°; Maxrelin con
+ *  "7011"). Se les pone el N° completo para que, al cargar las facturas, sus ítems queden "Ya cargado a mano" y no
+ *  sumen. Además se aprenden los ítems de Genetyx por código (los kits, conservadoras y nitrógeno no son stock). */
+const GENETYX_FAC_A_MANO = {
+  '001-001-0006553': ['mw0i6qeqv0ecpi', 'mw0ibmcxaieyxg', 'mw0imzk9t2h11v', 'mw0vw6filsdkob', 'mw0vx2ckden762', 'mw0vxsolcn1fey',
+    'mw0vyl4dceyabj', 'mw0vz319cn6pzo'],
+  '001-001-0007011': ['mwr2aftnerh5jt', 'mwr2e9si60qjhw', 'mwr2ernx4yon5b', 'mwr2f5sxb0u9kr', 'mwr2fs3egquj7t', 'mx6u0unxbu269y'],
+};
+const GENETYX_EQUIV = [   // '(no es stock)' = NO_ES_STOCK (está en FacturasStock.gs, que carga después)
+  ['GG00005', 'REPRO ONE 0,5G', 'REPRO ONE 0,5 g (DISPOSITIVO)'],
+  ['GG00001', 'SYNCROGEN 100 ML', 'SYNCROGEN 100 ml'],
+  ['GG00002', 'CIPION 10 ML', 'CIPION 10 ml'],
+  ['GG00003', 'INDUSCIO 20 ML', 'INDUSCIO 20 ml'],
+  ['GG000100', 'INDUSCIO 50 ML', 'INDUSCIO 50 ml'],
+  ['GG00008', 'ECGEN PO 5000 UI', 'ECGEN 5000 UI'],
+  ['GG00006', 'MAXRELIN 50 ML', 'MAXRELIN 50 ml'],
+  ['K0000001', 'KIT REPRODUCTIVO 2 ml', '(no es stock)'],
+  ['K0000011', 'KIT REPRODUCTIVO 1,5 ml', '(no es stock)'],
+  ['MT00061', 'CONSERVADORA 29 LTS', '(no es stock)'],
+  ['MT00044', 'CONSERVADORA 8 LTS', '(no es stock)'],
+  ['11NITRO', 'NITROGENO', '(no es stock)'],
+];
+function genetyxFacturasUnaVez_(ss) {
+  const props = props_();
+  if (props.getProperty('genetyx3fac')) return;
+  conLock_(() => {
+    const ahora = new Date();
+    const quien = 'Claude (pedido de Quique Delfante)';
+    const log = [];
+    const shM = ss.getSheetByName('Movimientos');
+    const colFac = COLS_MOV.indexOf('Factura') + 1;
+    const porId = {};
+    leerMovimientos_(ss).forEach((m) => { porId[m.id] = m; });
+    Object.keys(GENETYX_FAC_A_MANO).forEach((num) => {
+      GENETYX_FAC_A_MANO[num].forEach((id) => {
+        const m = porId[id];
+        if (!m || m.anulado || m.tipo !== 'Ingreso') { log.push([ahora, quien, 'Factura al stock', 'No encontrado: ' + id, 'Rechazado', id]); return; }
+        shM.getRange(m.fila, colFac).setValue(num);
+        log.push([ahora, quien, 'Factura al stock', 'Factura "' + num + '" asociada al ingreso a mano de ' + m.insumo + ' ' + m.cantidad +
+          ' (' + ddmmaaaa_(m.fecha) + ', antes "' + m.factura + '")', 'Aplicado', id]);
+      });
+    });
+    const nombres = {};
+    leerInsumos_(ss).forEach((i) => { nombres[i.nombre] = true; });
+    const factura = { ruc: '80090332-3', proveedor: 'GENETYX S.A.' };
+    GENETYX_EQUIV.forEach(([codigo, desc, insumo]) => {
+      if (insumo !== NO_ES_STOCK && !nombres[insumo]) { log.push([ahora, quien, 'Equivalencia', 'Falta el producto ' + insumo, 'Rechazado', codigo]); return; }
+      aprenderEquivalencia_(ss, { nombre: quien }, factura, { codigo, descripcion: desc }, insumo, 1);
+      log.push([ahora, quien, 'Equivalencia', 'Genetyx ' + codigo + ' (' + desc + ') → ' + insumo, 'Aplicado', codigo]);
+    });
+    registrar_(ss, log);
+    props.setProperty('genetyx3fac', ahora.toISOString() + ' (' + log.length + ')');
+  });
+}
+
 function conLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -948,6 +1004,7 @@ function doGet() {
   conteoRobustoUnaVez_(SpreadsheetApp.getActive());
   preDesteteKgUnaVez_(SpreadsheetApp.getActive());
   induscioUnaVez_(SpreadsheetApp.getActive());
+  genetyxFacturasUnaVez_(SpreadsheetApp.getActive());
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();
   const url = SpreadsheetApp.getActive().getUrl();
