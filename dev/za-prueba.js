@@ -182,6 +182,16 @@ module.exports = function crearZA() {
       const Q = String(q).toUpperCase();
       return anticipos.filter((a) => (a.proveedor + a.motivo + a.ruc).toUpperCase().indexOf(Q) !== -1);
     },
+    listarAnticipos(pin, o) {
+      sesion(pin);
+      const vinc = !!(o && o.vinculados);
+      const filas = anticipos.filter((a) => (a.facturasVinculadas > 0) === vinc).map((a) => ({
+        id: String(a.id), fecha: a.fecha, dias: 74, proveedor: a.proveedor, ruc: a.ruc, monto: a.monto, moneda: a.moneda, motivo: a.motivo,
+        usuario: 'Osmar Acosta', archivoId: 'arch-' + a.id, facturas: vinc ? (a.vinculadaA || []) : [] }));
+      const totales = {};
+      if (!vinc) filas.forEach((a) => { totales[a.moneda] = (totales[a.moneda] || 0) + a.monto; });
+      return { filas, totales };
+    },
     vincularAnticipoManual(pin, fid, aid) {
       const s = sesion(pin);
       buscar(fid);

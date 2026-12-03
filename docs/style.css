@@ -226,6 +226,8 @@ input.txt:focus, select.txt:focus, textarea.txt:focus, .cantidad input:focus { o
 .mov .cuerpo small.item-buscado { display: block; margin-top: 2px; color: var(--verde, inherit); }
 .mov .num { font-weight: 800; font-size: 18px; text-align: right; white-space: nowrap; }
 .mov.anulado { opacity: .5; }
+.mov .ant-extra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.mov .ant-extra .btn { width: auto; margin: 0; }
 .mov.anulado .num, .mov.anulado b { text-decoration: line-through; }
 .vacio { text-align: center; color: var(--gris); padding: 30px 10px; }
 

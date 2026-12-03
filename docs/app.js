@@ -7,7 +7,7 @@
 // que todavía está en la cola, así la app se usa igual sin señal.
 'use strict';
 
-const VERSION = '1.29.7';
+const VERSION = '1.30.0';
 
 
 const DIAS_HISTORIAL = 60;

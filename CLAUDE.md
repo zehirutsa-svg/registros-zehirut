@@ -496,6 +496,12 @@ acceso total.
   Drive (nombre y mes). Chaco 001-005-0101361 y 001-006-0117627 volvieron a pendientes (la limpieza del 31/10 las había dado
   por pagadas por el año mal leído). GENETYX 001-001-0005446 (26/06/2026, cargada 03/10) se dejó: la fecha es real.
 
+- **Anticipos en Ver facturas (03/12/2026, v1.30.0, ZA 157):** selector "Facturas / 💸 Anticipos" arriba de Ver facturas (no
+  hay otro botón). Anticipos: "Sin factura" (Estado ≠ "Vinculado", del más viejo al más nuevo, total por moneda, chip
+  "Espera factura hace N días", naranja pasados 30) y "Vinculados" (últimos 100, con botón a cada factura). Cada uno con
+  📥 Comprobante (descargarArchivoAdjunto). Servidor: `listarAnticipos(pin, {vinculados})` en ZehirutApp/Código.js, permiso
+  verFacturas y misma regla Propias que las facturas (facturaVisiblePara con usuario y proveedor del anticipo).
+
 ## Usuarios (inicio)
 
 - **Quique y Don Enrique** (31/10/2026): el que usa y pide cambios en la app es **Quique Delfante** (su fila se llamaba

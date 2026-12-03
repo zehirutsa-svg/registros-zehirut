@@ -176,9 +176,13 @@ function facFiltroActivo(f) {
 
 function htmlFacLista() {
   const f = estadoFac();
+  // 03/12/2026: la misma pantalla muestra también los anticipos a proveedores (un selector arriba, no otro botón).
+  const lado = '<div class="filtros">' + [['facturas', 'Facturas'], ['anticipos', '💸 Anticipos']].map(([v, t]) =>
+    '<button class="chip-filtro' + ((f.lado || 'facturas') === v ? ' activo' : '') + '" data-a="fac" data-x="lado" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  if (f.lado === 'anticipos') return lado + htmlFacAnticipos();
   // No se trae nada hasta que se busca algo o se elige un mes (antes cargaba todas al entrar).
   if (facFiltroActivo(f) && !f.lista && !f.cargando && !f.error) setTimeout(() => cargarListaFac(true), 0);
-  return '<div class="filtros"><input class="txt" id="fac-q" placeholder="Buscar N°, proveedor, RUC o ítem" value="' + esc(f.q) + '" autocomplete="off">' +
+  return lado + '<div class="filtros"><input class="txt" id="fac-q" placeholder="Buscar N°, proveedor, RUC o ítem" value="' + esc(f.q) + '" autocomplete="off">' +
     '<input class="txt" type="month" id="fac-mes" value="' + esc(f.mes) + '" style="flex:0 1 170px"></div>' +
     '<p class="buscando-mas" id="fac-buscando"' + (f.cargando && f.lista ? '' : ' hidden') + '>' + rueda() + 'Buscando…</p>' +
     '<div id="fac-res">' + htmlFacResultados() + '</div>';
@@ -246,6 +250,42 @@ async function cargarListaFac(reiniciar) {
   }
   f.cargando = false;
   refrescarResultadosFac();
+}
+
+// ---- anticipos (03/12/2026): sin factura (del más viejo al más nuevo, con total) o ya vinculados.
+function htmlFacAnticipos() {
+  const f = estadoFac();
+  const a = f.ants || (f.ants = { vinculados: false, res: null, cargando: false, error: '' });
+  if (!a.res && !a.cargando && !a.error) setTimeout(cargarAnticiposFac, 0);
+  let h = '<div class="filtros">' + [[false, 'Sin factura'], [true, 'Vinculados']].map(([v, t]) =>
+    '<button class="chip-filtro' + (a.vinculados === v ? ' activo' : '') + '" data-a="fac" data-x="antFiltro" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  if (a.error) return h + '<p class="vacio">⚠️ ' + esc(a.error) + '</p><button class="btn sec" data-a="fac" data-x="antReintentar">Reintentar</button>';
+  if (!a.res) return h + espera('Buscando anticipos…');
+  const filas = a.res.filas || [];
+  if (!filas.length) return h + '<p class="vacio">' + (a.vinculados ? 'No hay anticipos vinculados.' : 'No hay anticipos esperando factura.') + '</p>';
+  const totales = Object.keys(a.res.totales || {}).map((m) => fmtMonto(a.res.totales[m], m) + ' ' + esc(m));
+  if (!a.vinculados) h += '<div class="aviso">💸 ' + filas.length + (filas.length === 1 ? ' anticipo espera' : ' anticipos esperan') + ' factura' +
+    (totales.length ? ': <b>' + totales.join(' + ') + '</b>' : '') + '. Se vinculan al cargar la factura del proveedor, o desde el detalle de la factura.</div>';
+  h += filas.map((x) => {
+    const espera = x.dias === null ? '' : x.dias <= 0 ? 'hoy' : 'hace ' + x.dias + (x.dias === 1 ? ' día' : ' días');
+    const chip = a.vinculados ? '' : '<span class="chip ' + (x.dias > 30 ? 'naranja' : 'azul') + '">Espera factura ' + espera + '</span>';
+    const facts = (x.facturas || []).map((v) => '<button class="btn sec chico" data-a="fac" data-x="abrir" data-id="' + esc(v.id) + '">🧾 ' + esc(v.numero) + '</button>').join(' ');
+    return '<div class="mov factura"><span class="cuerpo"><b>' + esc(x.proveedor || '(sin proveedor)') + '</b><small>' + esc(x.fecha) +
+      (x.motivo ? ' · ' + esc(x.motivo) : '') + ' · ' + esc(String(x.usuario || '').split(' ')[0]) + '</small>' +
+      '<span class="ant-extra">' + chip + (facts ? '<small>Vinculado a:</small>' + facts : '') +
+      (x.archivoId ? '<button class="btn sec chico" data-a="fac" data-x="bajarArchivo" data-id="' + esc(x.archivoId) + '" data-n="' + esc((x.proveedor || 'anticipo') + ' - anticipo') + '">📥 Comprobante</button>' : '') +
+      '</span></span><span class="num">' + fmtMonto(x.monto, x.moneda) + '<br><small style="font-weight:600;color:var(--gris)">' + esc(x.moneda) + '</small></span></div>';
+  }).join('');
+  return h;
+}
+
+async function cargarAnticiposFac() {
+  const a = estadoFac().ants;
+  a.cargando = true; a.error = '';
+  try { a.res = await za('listarAnticipos', ['__PIN__', { vinculados: a.vinculados }], true); }
+  catch (e) { a.error = e.message; a.res = null; }
+  a.cargando = false;
+  if (ui.pantalla === 'facturas' && estadoFac().vista === 'lista') render();
 }
 
 // ---- elegir qué cargar
@@ -913,6 +953,9 @@ async function accionFac(b) {
     return;
   }
   if (x === 'abrir') { abrirDetalleFac(b.dataset.id); return; }
+  if (x === 'lado') { f.lado = b.dataset.v; if (f.lado === 'anticipos') f.ants = null; render(); return; }
+  if (x === 'antFiltro') { f.ants = { vinculados: b.dataset.v === 'true', res: null, cargando: false, error: '' }; render(); return; }
+  if (x === 'antReintentar') { f.ants = null; render(); return; }
   if (x === 'mas') { if (!estadoFac().cargando) cargarListaFac(false); return; }
   if (x === 'reintentar') { cargarListaFac(true); return; }
   if (x === 'excel') {
