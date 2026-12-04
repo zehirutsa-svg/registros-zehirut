@@ -349,6 +349,8 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
     17/11 sin N°): a esos 14 ingresos se les puso el N° completo, así al cargar las facturas quedan "Ya cargado a mano".
     Ítems de Genetyx aprendidos por código (GG… → su producto, factor 1; kits K…, conservadoras MT… y 11NITRO = no es stock).
     Ojo: una `const` global de Code.gs NO puede usar constantes de FacturasStock.gs (carga después): rompe todo el script.
+    04/12: Claude cargó las 3 (0006553, 0006883 nitrógeno, 0007011) con autorización de Quique, a su nombre, PATRIMONIAL,
+    crédito 30 días (acceso temporal, ya borrado; implementación @180). Resultado: 6 + 6 "Ya cargado a mano", 0 ingresos nuevos.
   - No duplica: Ingreso a mano del producto con el mismo N° de factura, o "sin factura" con igual cantidad y ±20 días
     (a ese se le pone el N°) → estado "Ya cargado a mano".
   - Facturas cargadas ANTES del 16/11 no se tocan solas (su stock ya se contó): en su detalle, "Pasar ítems al stock".
