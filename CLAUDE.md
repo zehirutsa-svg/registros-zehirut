@@ -503,6 +503,17 @@ acceso total.
   Drive (nombre y mes). Chaco 001-005-0101361 y 001-006-0117627 volvieron a pendientes (la limpieza del 31/10 las había dado
   por pagadas por el año mal leído). GENETYX 001-001-0005446 (26/06/2026, cargada 03/10) se dejó: la fecha es real.
 
+- **Facturas sin foto (07/12/2026, v1.30.1, ZA 158; `ZehirutApp/FacturasSinFoto.js`):** con mala señal guardarFactura
+  guardaba pero la respuesta no llegaba; la app decía "No se pudo guardar" y al tocar Cancelar/flecha `descartarArchivo`
+  mandaba la foto a la papelera (CHACO POTY 002-003-0099942, MOPC 7211, TOBIANO 001-001-0004366; recuperadas el 07/12).
+  Ahora: `descartarArchivo` nunca borra la foto de una factura guardada (por link o carpeta; avisa "ya estaba guardada");
+  después de un error al guardar, facturas.js pregunta `buscarFacturaPorArchivo` y si quedó, sigue como guardada; el
+  detalle muestra la foto por el link si no está en la carpeta y `faltaFoto` → aviso rojo; avisoFacturasDiario_ llama
+  `ZA.avisarFacturasSinFoto` (avisoSinFotoConRegistro_): lo cargado en 40 días, foto en papelera de factura guardada → la
+  recupera; sin foto → mail SOLO a edelfante@gmail.com (pedido del usuario; `AVISO_SIN_FOTO_PARA`), una vez por factura
+  (propiedad AVISO_SIN_FOTO_IDS de la biblioteca). Pago sin factura (SinFC_) sin archivo no cuenta. Sin foto y sin
+  recuperar (borradas de la papelera): MOPC 50166, Ferreventas 004-003-0056628, Ecoservice 001-001-0005544 (ago-set).
+
 - **Anticipos en Ver facturas (03/12/2026, v1.30.0, ZA 157):** selector "Facturas / 💸 Anticipos" arriba de Ver facturas (no
   hay otro botón). Anticipos: "Sin factura" (Estado ≠ "Vinculado", del más viejo al más nuevo, total por moneda, chip
   "Espera factura hace N días", naranja pasados 30) y "Vinculados" (últimos 100, con botón a cada factura). Cada uno con

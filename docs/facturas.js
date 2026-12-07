@@ -382,7 +382,12 @@ async function leerFacturaElegida(file) {
 
 function descartarCargaFac() {
   const f = estadoFac();
-  if (f.form && f.form.modo === 'nueva' && f.form.archivoId) za('descartarArchivo', [f.form.archivoId, '__PIN__']).catch(() => {});
+  // El servidor no borra la foto de una factura ya guardada: avisa que la factura sí quedó (07/12/2026).
+  if (f.form && f.form.modo === 'nueva' && f.form.archivoId) {
+    za('descartarArchivo', [f.form.archivoId, '__PIN__']).then((r) => {
+      if (r && r.conservado) toast('Esa factura ya estaba guardada (N° ' + r.numeroFactura + '): no se borró nada', 5000);
+    }).catch(() => {});
+  }
   f.form = null;
   f.vista = f.raiz;
   render();
@@ -492,9 +497,24 @@ async function guardarFormFac() {
       if (st) avisoStockFac(st);
     }
   } catch (e) {
+    // Con mala señal el servidor puede haberla guardado aunque la respuesta no llegó (07/12/2026: así quedaron
+    // facturas sin foto al tocar Cancelar después). Antes de decir que no se guardó, se pregunta.
+    if (x.modo !== 'editar' && x.archivoId) {
+      let ya = null;
+      try { ya = await za('buscarFacturaPorArchivo', ['__PIN__', x.archivoId], true, 30000); } catch (e2) { ya = undefined; }
+      if (ya) {
+        toast('✓ La factura ya había quedado guardada', 4000);
+        f.form = null; f.lista = null; f.vista = f.raiz;
+        render(); window.scrollTo(0, 0);
+        return;
+      }
+      if (ya === undefined) x.sinConfirmar = true;   // no se pudo comprobar: Cancelar no borra la foto
+    }
     x.guardando = false;
     render();
-    cartel({ icono: '⚠️', titulo: 'No se pudo guardar', html: '<p>' + esc(e.message) + '</p>', si: 'Entendido', no: '' });
+    cartel({ icono: '⚠️', titulo: 'No se pudo guardar', html: '<p>' + esc(e.message) + '</p>' +
+      (x.sinConfirmar ? '<p>No se pudo comprobar si quedó guardada. Volvé a tocar Guardar cuando tengas señal: si ya estaba, te avisa.</p>' : ''),
+      si: 'Entendido', no: '' });
   }
 }
 
@@ -762,7 +782,9 @@ function htmlFacDetalle() {
       '<button class="btn sec chico" data-a="fac" data-x="copiarItems">📋 Copiar todos los ítems</button></div>';
   }
   const archivos = f.det.archivos || [];
-  h += '<div class="tarjeta"><h3 class="subt">Archivos</h3>' + (archivos.length ? archivos.map((a) =>
+  h += '<div class="tarjeta"><h3 class="subt">Archivos</h3>' +
+    (f.det.faltaFoto ? '<div class="aviso rojo-fondo">⚠️ <b>Falta la foto de la factura.</b> No está en Drive: hay que volver a sacarle una foto a la factura en papel.</div>' : '') +
+    (archivos.length ? archivos.map((a) =>
     '<div class="item-det"><div><b>' + esc(a.nombre) + '</b><br><small>' + a.tamanioKB + ' KB</small></div>' +
     '<button class="btn sec chico" data-a="fac" data-x="bajarArchivo" data-id="' + esc(a.id) + '" data-n="' + esc(a.nombre) + '">📥</button></div>').join('')
     : '<p class="vacio">Sin archivos.</p>');

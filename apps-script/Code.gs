@@ -1005,6 +1005,7 @@ function doGet() {
   preDesteteKgUnaVez_(SpreadsheetApp.getActive());
   induscioUnaVez_(SpreadsheetApp.getActive());
   genetyxFacturasUnaVez_(SpreadsheetApp.getActive());
+  sinFotoUnaVez_();
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();
   const url = SpreadsheetApp.getActive().getUrl();
@@ -2461,6 +2462,7 @@ const ZA_PERMITIDAS = {
   buscarAnticiposPendientes: 1, vincularAnticipoManual: 1, listarAnticipos: 1, listarFacturasMismoProveedor: 1,
   procesarComprobanteAsociado: 1, obtenerResumenFondoFijo: 1, registrarFondeoFondoFijo: 1,
   eliminarFondeoFondoFijo: 1, exportarFondoFijoExcel: 1, listarFacturasAPagar: 1, marcarFacturaPagada: 1, marcarFacturasPagadas: 1,
+  buscarFacturaPorArchivo: 1,   // después de un error al guardar: ¿quedó guardada? (07/12/2026)
 };
 
 function facturasVisibles_(u) {
@@ -2545,6 +2547,26 @@ function recalcularVencChaco_() {
 /** 26/10/2026: el disparador propio de ZehirutApp dejó de mandar el aviso después del 02/10. Lo dispara
  *  Registros: el primer pedido desde las 8:00 (Asunción) de cada día llama a ZA.revisarYNotificarComprobantesNuevos
  *  (que decide si hay facturas nuevas y no manda dos veces el mismo día). Si falla queda anotado en Registro. */
+function avisoSinFotoConRegistro_() {
+  try {
+    const r = ZA.avisarFacturasSinFoto();
+    if (/^enviado/.test(r)) registrar_(SpreadsheetApp.getActive(), [[new Date(), 'Sistema', 'Aviso facturas sin foto', r, 'Aplicado', '']]);
+    return r;
+  } catch (e) {
+    try { registrar_(SpreadsheetApp.getActive(), [[new Date(), 'Sistema', 'Aviso facturas sin foto', String(e), 'Error', '']]); }
+    catch (e2) { console.error('Aviso sin foto: ' + e); }
+    return String(e);
+  }
+}
+
+// Una sola vez (07/12/2026): recuperar ya las 3 fotos en la papelera (CHACO POTY 0099942, MOPC 7211, TOBIANO 4366);
+// la de MOPC lleva ~31 días ahí y Drive la puede vaciar en cualquier momento.
+function sinFotoUnaVez_() {
+  if (props_().getProperty('sinFoto1')) return;
+  props_().setProperty('sinFoto1', '1');
+  avisoSinFotoConRegistro_();
+}
+
 function avisoFacturasDiario_() {
   const ahora = new Date();
   if (Number(Utilities.formatDate(ahora, 'America/Asuncion', 'H')) < 8) return;
@@ -2557,6 +2579,9 @@ function avisoFacturasDiario_() {
     try { registrar_(SpreadsheetApp.getActive(), [[new Date(), 'Sistema', 'Mail diario de facturas', String(e), 'Error', '']]); }
     catch (e2) { console.error('Aviso de facturas: ' + e); }
   }
+  // Facturas sin foto (07/12/2026): recupera de la papelera las fotos de facturas guardadas y avisa SOLO a
+  // edelfante@gmail.com las que quedan sin foto (ZehirutApp/FacturasSinFoto.js).
+  avisoSinFotoConRegistro_();
   // Facturas a crédito por vencer (31/10/2026): otro mail, solo a quien tiene "Aviso vencimientos".
   try {
     const r = ZA.avisarVencimientos();
