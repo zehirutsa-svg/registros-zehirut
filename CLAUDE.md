@@ -425,7 +425,7 @@ acceso total.
   entrada (tipo | lista): la flecha vuelve ahí y después al grupo; al guardar se vuelve a la raíz.
 
 - No se copia la lógica: el script usa **ZehirutApp como biblioteca** (símbolo `ZA`, versión fija en
-  `appsscript.json`, hoy 155). Misma planilla, carpetas de Drive y clave de Gemini; los permisos
+  `appsscript.json`, hoy 160). Misma planilla, carpetas de Drive y clave de Gemini; los permisos
   salen de la hoja Usuarios de ESTE Sheet (ver "Una sola planilla de usuarios"). La web de ZehirutApp quedó
   apagada (v137: solo muestra un botón a Registros); el proyecto sigue como biblioteca y para el mail diario.
   v138 (01/10): sin Index.html ni Combustible.js; la planilla vieja de usuarios y la hoja "Combustible
@@ -516,8 +516,19 @@ acceso total.
   que difiere en 1-2 dígitos. Único RUC inválido que queda: GOMERIA JAKARE 7549578-8. Corrección única hecha (propiedad fixChaco1612).
   Con el OK de Quique se borraron 6 repetidas de Osmar (fila, ítems y carpeta a la papelera; propiedad borrarRep1612; quedó la primera
   carga): Chaco Poty 0106044, 0159174, 0126419 (×2) y 0159667, y Gestion de Servicios 065-001-0095015.
-  **Ojo:** CalendarApp falla desde Registros: pide el permiso `calendar` y el manifiesto tiene solo `calendar.events` (los errores
-  se tragan en try/catch).
+
+- **Calendario de vencimientos (16/12/2026, v1.30.4, ZA 160; `ZehirutApp/Calendario.js`):** hasta ese día **nunca** se había creado un
+  evento en zehirutsa@gmail.com (comprobado: calendario sin eventos de vencimiento, ni borrados). Dos causas: `calendar.events` estaba en
+  el manifiesto pero el dueño nunca lo había aceptado, y `CalendarApp.getCalendarById` pide el permiso más amplio `calendar`; el error se
+  tragaba. Ahora se usa la API (servicio avanzado `Calendar`, en los dos `appsscript.json`) y alcanza `calendar.events` (aceptado el
+  16/12 con autorizar()). **No volver a CalendarApp.** `sincronizarEvento(f, anterior)` deja el evento como la planilla (crea si está
+  pendiente, corrige, marca "✓ PAGADA", borra si deja de ser a crédito); cada evento guarda el Id de la factura (propiedad privada
+  `facturaId`). `eliminarFactura` borra el evento (si queda otra copia de la misma factura, se lo pasa). Un fallo no frena nada y queda en la
+  hoja Registro: Acción "Calendario de vencimientos", Resultado "Error". `ZA.completarEventosVencimiento(simular)` crea los que faltan y
+  corrige los demás sin duplicar (true = solo cuenta): correrla si aparecen errores en Registro. El 16/12 creó los 50 pendientes.
+- **Varias sesiones publicando a la vez (16/12/2026):** `clasp push` pisa todo HEAD y `update-deployment` congela lo que haya en HEAD en ese
+  momento: la @191 "v1.30.3" salió sin su propio cambio (entró en v1.30.4). Antes de publicar, bajar HEAD y comparar; después de publicar,
+  bajar la versión (`clasp pull --versionNumber N` en otra carpeta) y comparar con el repo.
 
 - **Facturas sin foto (07/12/2026, v1.30.1, ZA 158; `ZehirutApp/FacturasSinFoto.js`):** con mala señal guardarFactura
   guardaba pero la respuesta no llegaba; la app decía "No se pudo guardar" y al tocar Cancelar/flecha `descartarArchivo`

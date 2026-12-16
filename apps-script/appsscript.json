@@ -1,11 +1,18 @@
 {
   "timeZone": "America/Asuncion",
   "dependencies": {
+    "enabledAdvancedServices": [
+      {
+        "userSymbol": "Calendar",
+        "serviceId": "calendar",
+        "version": "v3"
+      }
+    ],
     "libraries": [
       {
         "userSymbol": "ZA",
         "libraryId": "1ul-eaRj5vXkOWKzgxJJ4JTCTqgwY0N85XV4DmTWogtsa1CVx68VROOmY",
-        "version": "159",
+        "version": "160",
         "developmentMode": false
       }
     ]

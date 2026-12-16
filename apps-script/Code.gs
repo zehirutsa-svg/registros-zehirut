@@ -2465,6 +2465,8 @@ function autorizar() {
   UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
   MailApp.getRemainingDailyQuota();   // mail diario de facturas y correos de la estancia
   ScriptApp.getProjectTriggers();
+  // Calendario de vencimientos (16/12/2026): calendar.events estaba en el manifiesto pero nunca se había aceptado.
+  Calendar.Events.list('zehirutsa@gmail.com', { maxResults: 1 });
   try { ZA.iniciarSesion('0000'); } catch (e) { /* PIN falso: solo carga la biblioteca de ZehirutApp */ }
   return 'Permisos OK';
 }
