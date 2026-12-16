@@ -511,6 +511,8 @@ acceso total.
   `corregirProveedorConRucMalo` lo repite al guardar y corregir. `buscarFacturaDuplicada(hoja, datos, excluirId)`: también es repetida
   con mismo N° + fecha + monto (aunque cambie proveedor o timbrado), mismos últimos 7 dígitos + proveedor + fecha + monto, o timbrado
   que difiere en 1-2 dígitos. Único RUC inválido que queda: GOMERIA JAKARE 7549578-8. Corrección única hecha (propiedad fixChaco1612).
+  Con el OK de Quique se borraron 6 repetidas de Osmar (fila, ítems y carpeta a la papelera; propiedad borrarRep1612; quedó la primera
+  carga): Chaco Poty 0106044, 0159174, 0126419 (×2) y 0159667, y Gestion de Servicios 065-001-0095015.
   **Ojo:** CalendarApp falla desde Registros: pide el permiso `calendar` y el manifiesto tiene solo `calendar.events` (los errores
   se tragan en try/catch).
 
