@@ -7,7 +7,7 @@
 // que todavía está en la cola, así la app se usa igual sin señal.
 'use strict';
 
-const VERSION = '1.30.2';
+const VERSION = '1.30.3';
 
 
 const DIAS_HISTORIAL = 60;
@@ -843,7 +843,7 @@ function htmlFicha(nombre) {
       const f = fichaSanidad(i);
       if (i.principio) f.unshift(['Principio activo', lindo(i.principio)]);
       cajas += '<table class="detalle" style="margin-top:10px">' + f.map(([a, b]) => '<tr><td>' + esc(a) + '</td><td>' + esc(b) + '</td></tr>').join('') + '</table>' +
-        (i.rubro === RUBRO_MATERIALES ? '<p class="nota-estancia" style="margin-top:8px">No se aplica a animales: el uso se carga acá, con Consumo.</p>'
+        (i.rubro === RUBRO_MATERIALES ? '<p class="nota-estancia" style="margin-top:8px">El uso se carga acá, con el botón Consumo (no se registra por caravana).</p>'
           : ui.rubro !== 'Semen' ? '<p class="nota-estancia" style="margin-top:8px">El uso se carga en la app de la estancia (Sanidades) y se descuenta solo.</p>' : '') +
         (puedeProducto(false) ? '<button class="btn sec chico" data-a="editarProducto" style="margin-top:4px">✏️ Editar datos del producto</button>' : '');
     }

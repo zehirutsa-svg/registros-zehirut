@@ -984,6 +984,32 @@ function genetyxFacturasUnaVez_(ss) {
   });
 }
 
+/** Una sola vez (16/12/2026, pedido de Quique Delfante): productos que se aplican a ojo, sin dosis por caravana, pasan
+ *  de Medicamentos a Materiales sanitarios: la baja se carga a mano acá (Consumo) y la estancia deja de ofrecerlos.
+ *  Solo cambia la columna Rubro; saldos y movimientos quedan igual. */
+const A_OJO_A_MATERIALES = ['BERTAC', 'BERTAC 500ml', 'CIDENTAL 250 ml', 'CIDENTAL 500 ml', 'GALMETRIN PLUS SPRY', 'NOPIETIN',
+  'TINTURA DE YODO', 'UMBICURA'];
+function aOjoAMaterialesUnaVez_(ss) {
+  const props = props_();
+  if (props.getProperty('aOjoMateriales1')) return;
+  conLock_(() => {
+    const ahora = new Date();
+    const sh = ss.getSheetByName('Insumos');
+    const cRubro = COLS_INSUMOS.indexOf('Rubro');
+    const cModulo = COLS_INSUMOS.indexOf('Módulo');
+    const filas = sh.getRange(2, 1, sh.getLastRow() - 1, COLS_INSUMOS.length).getValues();
+    const log = A_OJO_A_MATERIALES.map((nombre) => {
+      const k = filas.findIndex((f) => String(f[0]).trim().toUpperCase() === nombre.toUpperCase() && String(f[cModulo]).trim() === 'Sanidad');
+      if (k !== -1) sh.getRange(k + 2, cRubro + 1).setValue(RUBRO_MATERIALES);
+      return [ahora, 'Claude (pedido de Quique Delfante)', 'Editar producto', nombre + (k === -1 ? ': no encontrado' :
+        ': ' + filas[k][cRubro] + ' → ' + RUBRO_MATERIALES + ' (se aplica a ojo, baja a mano)'), k === -1 ? 'Rechazado' : 'Aplicado', ''];
+    });
+    registrar_(ss, log);
+    reconstruirStock_(ss);
+    props.setProperty('aOjoMateriales1', ahora.toISOString() + ' (' + log.filter((l) => l[4] === 'Aplicado').length + ')');
+  });
+}
+
 function conLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -1005,6 +1031,7 @@ function doGet() {
   preDesteteKgUnaVez_(SpreadsheetApp.getActive());
   induscioUnaVez_(SpreadsheetApp.getActive());
   genetyxFacturasUnaVez_(SpreadsheetApp.getActive());
+  aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive());
   sinFotoUnaVez_();
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();

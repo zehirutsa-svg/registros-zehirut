@@ -314,6 +314,9 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
 - **INDUSCIO duplicado (02/12/2026, v1.29.6, implementación @164):** José creó "INDUSCIO" (sin presentación, 20 ml) con un
   Ingreso de 50 frascos del 17/11. induscioUnaVez_ (propiedad induscio1) pasó ese ingreso a INDUSCIO 20 ml y borró la fila;
   INDUSCIO 50 ml e INDUSCIO 20 ml quedan. Borrar un producto = tarea única (la app solo desactiva).
+- **Productos que se aplican a ojo (16/12/2026, v1.30.3):** Cidental 250/500, Bertac (1 L y 500 ml), Umbicura, Galmetrin Plus spray,
+  Tintura de yodo y Nopietin pasaron de Medicamentos a Materiales sanitarios (aOjoAMaterialesUnaVez_, propiedad aOjoMateriales1, implementación @191):
+  no se sabe cuánto va a cada caravana, la baja se carga a mano acá. Quique llama "Insumos veterinarios" a ese stock.
 - **Ojo con la fecha de los conteos (11/11/2026):** el stock arranca en el primer conteo; un consumo de la estancia con
   fecha anterior no se descuenta. Caso: conteo de Brangus Negro Robusto (193, cargado 03/11 9:22 con fecha 03/11) y la
   IATF PRIMAVERA 2026 de L5-L7 con fecha 02/11 → no se descontaba. conteoRobustoUnaVez_ (propiedad conteoRobusto1)
