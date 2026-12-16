@@ -989,16 +989,16 @@ function genetyxFacturasUnaVez_(ss) {
  *  Solo cambia la columna Rubro; saldos y movimientos quedan igual. */
 const A_OJO_A_MATERIALES = ['BERTAC', 'BERTAC 500ml', 'CIDENTAL 250 ml', 'CIDENTAL 500 ml', 'GALMETRIN PLUS SPRY', 'NOPIETIN',
   'TINTURA DE YODO', 'UMBICURA'];
-function aOjoAMaterialesUnaVez_(ss) {
+function aOjoAMaterialesUnaVez_(ss, marca, productos) {
   const props = props_();
-  if (props.getProperty('aOjoMateriales1')) return;
+  if (props.getProperty(marca)) return;
   conLock_(() => {
     const ahora = new Date();
     const sh = ss.getSheetByName('Insumos');
     const cRubro = COLS_INSUMOS.indexOf('Rubro');
     const cModulo = COLS_INSUMOS.indexOf('Módulo');
     const filas = sh.getRange(2, 1, sh.getLastRow() - 1, COLS_INSUMOS.length).getValues();
-    const log = A_OJO_A_MATERIALES.map((nombre) => {
+    const log = productos.map((nombre) => {
       const k = filas.findIndex((f) => String(f[0]).trim().toUpperCase() === nombre.toUpperCase() && String(f[cModulo]).trim() === 'Sanidad');
       if (k !== -1) sh.getRange(k + 2, cRubro + 1).setValue(RUBRO_MATERIALES);
       return [ahora, 'Claude (pedido de Quique Delfante)', 'Editar producto', nombre + (k === -1 ? ': no encontrado' :
@@ -1006,7 +1006,7 @@ function aOjoAMaterialesUnaVez_(ss) {
     });
     registrar_(ss, log);
     reconstruirStock_(ss);
-    props.setProperty('aOjoMateriales1', ahora.toISOString() + ' (' + log.filter((l) => l[4] === 'Aplicado').length + ')');
+    props.setProperty(marca, ahora.toISOString() + ' (' + log.filter((l) => l[4] === 'Aplicado').length + ')');
   });
 }
 
@@ -1031,7 +1031,8 @@ function doGet() {
   preDesteteKgUnaVez_(SpreadsheetApp.getActive());
   induscioUnaVez_(SpreadsheetApp.getActive());
   genetyxFacturasUnaVez_(SpreadsheetApp.getActive());
-  aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive());
+  aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive(), 'aOjoMateriales1', A_OJO_A_MATERIALES);
+  aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive(), 'aOjoMateriales2', ['GALMETRIN POMADA']);   // pedido del mismo día
   sinFotoUnaVez_();
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();

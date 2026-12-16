@@ -317,6 +317,7 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
 - **Productos que se aplican a ojo (16/12/2026, v1.30.3):** Cidental 250/500, Bertac (1 L y 500 ml), Umbicura, Galmetrin Plus spray,
   Tintura de yodo y Nopietin pasaron de Medicamentos a Materiales sanitarios (aOjoAMaterialesUnaVez_, propiedad aOjoMateriales1; corrió con la @194, la @191 salió sin esta función):
   no se sabe cuánto va a cada caravana, la baja se carga a mano acá. Quique llama "Insumos veterinarios" a ese stock.
+  Galmetrin pomada pasó después, el mismo día (v1.30.5, propiedad aOjoMateriales2).
 - **Ojo con la fecha de los conteos (11/11/2026):** el stock arranca en el primer conteo; un consumo de la estancia con
   fecha anterior no se descuenta. Caso: conteo de Brangus Negro Robusto (193, cargado 03/11 9:22 con fecha 03/11) y la
   IATF PRIMAVERA 2026 de L5-L7 con fecha 02/11 → no se descontaba. conteoRobustoUnaVez_ (propiedad conteoRobusto1)
