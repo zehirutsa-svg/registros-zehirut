@@ -409,11 +409,12 @@ function facturaStockTrasZA_(ss, u, fn, args, resultado, pin) {
   return null;
 }
 
-/** La factura que se acaba de guardar (guardarFactura no devuelve el ID): la última con ese N° y proveedor. */
+/** La factura que se acaba de guardar (guardarFactura no devuelve el ID): la última con ese N°
+ *  (sin mirar el proveedor: ZA puede haberlo corregido al guardar si el RUC estaba mal leído). */
 function detalleRecienGuardada_(pin, d) {
   const r = ZA.listarFacturas(pin, { query: String(d.numeroFactura || ''), limite: 20 });
   const n = numFac_(d.numeroFactura);
-  const cand = ((r && r.filas) || []).filter((x) => numFac_(x.numeroFactura) === n && normalFac_(x.proveedor) === normalFac_(d.proveedor))
+  const cand = ((r && r.filas) || []).filter((x) => numFac_(x.numeroFactura) === n)
     .sort((a, b) => Number(b.id) - Number(a.id));
   return cand.length ? ZA.obtenerDetalleFactura(pin, cand[0].id) : null;
 }

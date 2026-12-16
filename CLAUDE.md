@@ -503,6 +503,17 @@ acceso total.
   Drive (nombre y mes). Chaco 001-005-0101361 y 001-006-0117627 volvieron a pendientes (la limpieza del 31/10 las había dado
   por pagadas por el año mal leído). GENETYX 001-001-0005446 (26/06/2026, cargada 03/10) se dejó: la fecha es real.
 
+- **RUC con dígito verificador y repetidas (16/12/2026, v1.30.2, ZA 159):** Chaco Poty volvió a partirse ("SA COMERCIAL INDUSTRIAL"
+  80029758-3 ×4, "S.A.C.I." 80029754-3 ×1): un RUC mal leído guardado una vez quedaba en el catálogo como proveedor conocido, y con
+  otro RUC la repetida no se detectaba (las 5 eran facturas ya cargadas). Ahora `rucValido` (módulo 11) en `ZehirutApp/Código.js`:
+  un RUC inválido nunca es "conocido" si hay otro mejor ni entra a la hoja Proveedores; se busca por RUC base, nombre
+  (`claveNombreProveedor` también corta "SA COMERCIAL INDUSTRIAL") o RUC a 1-2 dígitos + nombre que empieza igual; si no, avisa.
+  `corregirProveedorConRucMalo` lo repite al guardar y corregir. `buscarFacturaDuplicada(hoja, datos, excluirId)`: también es repetida
+  con mismo N° + fecha + monto (aunque cambie proveedor o timbrado), mismos últimos 7 dígitos + proveedor + fecha + monto, o timbrado
+  que difiere en 1-2 dígitos. Único RUC inválido que queda: GOMERIA JAKARE 7549578-8. Corrección única hecha (propiedad fixChaco1612).
+  **Ojo:** CalendarApp falla desde Registros: pide el permiso `calendar` y el manifiesto tiene solo `calendar.events` (los errores
+  se tragan en try/catch).
+
 - **Facturas sin foto (07/12/2026, v1.30.1, ZA 158; `ZehirutApp/FacturasSinFoto.js`):** con mala señal guardarFactura
   guardaba pero la respuesta no llegaba; la app decía "No se pudo guardar" y al tocar Cancelar/flecha `descartarArchivo`
   mandaba la foto a la papelera (CHACO POTY 002-003-0099942, MOPC 7211, TOBIANO 001-001-0004366; recuperadas el 07/12).
