@@ -1034,6 +1034,7 @@ function doGet() {
   aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive(), 'aOjoMateriales1', A_OJO_A_MATERIALES);
   aOjoAMaterialesUnaVez_(SpreadsheetApp.getActive(), 'aOjoMateriales2', ['GALMETRIN POMADA']);   // pedido del mismo día
   sinFotoUnaVez_();
+  borrarCalendarioUnaVez_();
   publicarDatosInforme_(SpreadsheetApp.getActive());
   const pagos = marcarPagadasViejas_() + recalcularVencChaco_();
   const url = SpreadsheetApp.getActive().getUrl();
@@ -2591,6 +2592,15 @@ function avisoSinFotoConRegistro_() {
 
 // Una sola vez (07/12/2026): recuperar ya las 3 fotos en la papelera (CHACO POTY 0099942, MOPC 7211, TOBIANO 4366);
 // la de MOPC lleva ~31 días ahí y Drive la puede vaciar en cualquier momento.
+// 21/12/2026: Quique pidió sacar los eventos de vencimiento del calendario (ZA 161 dejó de crearlos; queda el mail).
+function borrarCalendarioUnaVez_() {
+  if (props_().getProperty('borrarCalendario2112')) return;
+  props_().setProperty('borrarCalendario2112', '1');
+  let res;
+  try { res = 'Borrados ' + ZA.borrarEventosVencimiento() + ' eventos de vencimiento'; } catch (e) { res = 'Error: ' + e; }
+  registrar_(SpreadsheetApp.getActive(), [[new Date(), 'Sistema', 'Calendario de vencimientos', res, res.indexOf('Error') === 0 ? 'Error' : 'OK', '']]);
+}
+
 function sinFotoUnaVez_() {
   if (props_().getProperty('sinFoto1')) return;
   props_().setProperty('sinFoto1', '1');

@@ -527,6 +527,10 @@ acceso total.
   `facturaId`). `eliminarFactura` borra el evento (si queda otra copia de la misma factura, se lo pasa). Un fallo no frena nada y queda en la
   hoja Registro: Acción "Calendario de vencimientos", Resultado "Error". `ZA.completarEventosVencimiento(simular)` crea los que faltan y
   corrige los demás sin duplicar (true = solo cuenta): correrla si aparecen errores en Registro. El 16/12 creó los 50 pendientes.
+  **APAGADO el 21/12/2026 (v1.30.6, ZA 161), pedido de Quique:** un evento por factura era demasiado; alcanza el mail de
+  vencimientos (sin cambios). `CALENDARIO_ACTIVO = false` en Calendario.js hace que `conCalendario` no haga nada.
+  `ZA.borrarEventosVencimiento()` borró todos los eventos (una vez, borrarCalendarioUnaVez_, propiedad borrarCalendario2112;
+  comprobado: quedaron 0). Para volver a prenderlo: true + `ZA.completarEventosVencimiento()`. No prenderlo sin que lo pida.
 - **Varias sesiones publicando a la vez (16/12/2026):** `clasp push` pisa todo HEAD y `update-deployment` congela lo que haya en HEAD en ese
   momento: la @191 "v1.30.3" salió sin su propio cambio (entró en v1.30.4). Antes de publicar, bajar HEAD y comparar; después de publicar,
   bajar la versión (`clasp pull --versionNumber N` en otra carpeta) y comparar con el repo.
