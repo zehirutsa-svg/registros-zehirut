@@ -25,7 +25,7 @@
  */
 
 const ZONA = 'America/Asuncion';
-const ESQUEMA = '29';   // subir cuando cambien hojas: la próxima llamada vuelve a preparar todo
+const ESQUEMA = '30';   // subir cuando cambien hojas: la próxima llamada vuelve a preparar todo
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 
 const MODULOS = ['Stock', 'Lluvias', 'Facturas', 'Combustible', 'Fondo fijo', 'Sanidad'];
@@ -273,6 +273,7 @@ function configurar() {
   renombrarQuique_(ss, usu);
   avisoVencimientosTres_(ss, usu);
   asegurarVeTambienProveedor_(ss, usu);
+  bajaJose_(ss, usu);
   ins.getRange(2, 5, 200, 1).insertCheckboxes();
   des.getRange(2, 2, 200, 1).insertCheckboxes();
   [stock, mov, ins, des, usu, reg].forEach((h, i) => { ss.setActiveSheet(h); ss.moveActiveSheet(i + 1); });
@@ -731,6 +732,30 @@ function asegurarVeTambienProveedor_(ss, usu) {
   registrar_(ss, [[new Date(), 'Sistema', 'Usuarios', 'Ve también proveedor = CHACO POTY para: ' + (puestos.join(', ') || 'nadie'), 'Aplicado', '']]);
 }
 
+/** Esquema 30 (23/12/2026, pedido del usuario): baja de un usuario. Se destilda Activo, se
+ *  borra su PIN y se destildan sus avisos y Marca pagos. La fila y todo lo que cargó quedan. Una sola vez, solo si hay
+ *  exactamente una fila con ese nombre; el resultado va a Registro. */
+function bajaJose_(ss, usu) {
+  if (props_().getProperty('BAJA_JOSE')) return;
+  const valores = usu.getDataRange().getValues();
+  const enc = valores[0].map((h) => String(h).trim());
+  const norm = (t) => String(t).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+  const filas = [];
+  valores.forEach((f, i) => { if (i > 0 && norm(f[0]) === 'jose velazquez') filas.push(i + 1); });
+  let r = 'Baja de José Velázquez: no se hizo (' + filas.length + ' filas con ese nombre)';
+  if (filas.length === 1) {
+    usu.getRange(filas[0], enc.indexOf('Activo') + 1).setValue(false);
+    usu.getRange(filas[0], enc.indexOf('PIN') + 1).setValue('');
+    ['Configurar', 'Marca pagos', 'Aviso vencimientos', 'Recibe avisos'].forEach((c) => {
+      const i = enc.indexOf(c);
+      if (i !== -1) usu.getRange(filas[0], i + 1).setValue(false);
+    });
+    r = 'Baja de José Velázquez (fila ' + filas[0] + '): sin Activo, sin PIN, sin avisos';
+  }
+  registrar_(ss, [[new Date(), 'Sistema', 'Usuarios', r, filas.length === 1 ? 'Aplicado' : 'Error', '']]);
+  props_().setProperty('BAJA_JOSE', r);
+}
+
 /** Agrega un nombre de Tapfeed a un insumo (sin borrar los que ya tiene), si todavía no lo tiene. */
 function agregarNombreTapfeed_(ins, insumo, nombreTf) {
   const col = COLS_INSUMOS.indexOf('Nombre en Tapfeed') + 1;
@@ -1041,6 +1066,7 @@ function doGet() {
   return HtmlService.createHtmlOutput(
     '<div style="font-family:sans-serif;font-size:20px;padding:24px">' +
     '<p>✓ <b>Registros Zehirut</b> está funcionando.</p>' + (pagos ? '<p>' + pagos + '</p>' : '') +
+    '<p>Esquema ' + ESQUEMA + (/sin Activo/.test(props_().getProperty('BAJA_JOSE') || '') ? ' aplicado' : ' con error (ver Registro)') + '</p>' +
     '<p><a href="' + url + '" target="_blank">Abrir la planilla</a></p></div>')
     .setTitle('Registros Zehirut');
 }
