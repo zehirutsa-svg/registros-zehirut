@@ -311,6 +311,9 @@ Permisos: columna **Sanidad** de Usuarios (hoy solo Enrique = Administrar).
   ni anulan desde la app (se corrigen allá). Lo que no se pudo descontar (producto desconocido, unidad
   distinta) se ve arriba de la lista y en la hoja Registro. Código en `apps-script/Sanidad.gs`.
 - **Más adelante (verlo aparte):** descontar semen y hormonas al cargar un Servicio de IATF.
+- **Etiqueta del consumo por categoría (24/12/2026, v1.30.7):** la nota dice "1.855 ml · 200 vacas, 3 terneros hembra" en vez
+  de "203 animales". La estancia manda `categorias: {VACA: 200}` en cada consumo (la categoría que tenía cada animal ese día);
+  sin eso, sigue "N animales" (`textoAnimales_`). Los consumos de más de 30 días quedaron con la etiqueta vieja.
 - **INDUSCIO duplicado (02/12/2026, v1.29.6, implementación @164):** José creó "INDUSCIO" (sin presentación, 20 ml) con un
   Ingreso de 50 frascos del 17/11. induscioUnaVez_ (propiedad induscio1) pasó ese ingreso a INDUSCIO 20 ml y borró la fila;
   INDUSCIO 50 ml e INDUSCIO 20 ml quedan. Borrar un producto = tarea única (la app solo desactiva).

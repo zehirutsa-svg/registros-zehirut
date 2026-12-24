@@ -108,7 +108,7 @@ const PRODUCTOS_SANIDAD = [
 // La sanidad se carga por animal en la app de la estancia (app.laprudencia.com.py). Su servidor
 // llama acá cada 15 minutos (scripts/sincronizar_sanidad.py de ese proyecto) con una clave
 // compartida (propiedad CLAVE_ESTANCIA del script, nunca en el código: el repositorio es público):
-//   manda  { accion: 'estancia', clave, desde, hasta, consumos: [{ fecha, producto, unidad: ml|un, total, animales }] }
+//   manda  { accion: 'estancia', clave, desde, hasta, consumos: [{ fecha, producto, unidad: ml|un, total, animales, categorias: { VACA: 200 } }] }
 //          (total por día y producto de los últimos 30 días, ya sumado)
 //   recibe { productos: [...] } — la lista de Sanidad (con principio activo y stock), para los desplegables de allá,
 //          y { confinamiento: {...} } — stock de insumos con días de stock, días sin Tapfeed / sin informe y la hoja
@@ -174,6 +174,22 @@ function estancia_(body) {
   });
 }
 
+/** "200 vacas, 3 terneros hembra" (de más a menos). Si la estancia no mandó categorías: "203 animales". */
+function textoAnimales_(d) {
+  const plural = (p) => p + (/[aeiouáéíóú]$/.test(p) ? 's' : 'es');
+  const cats = Object.keys(d.categorias).filter((k) => d.categorias[k] > 0)
+    .sort((a, b) => d.categorias[b] - d.categorias[a] || (a < b ? -1 : 1));
+  if (!cats.length) return d.animales + (d.animales === 1 ? ' animal' : ' animales');
+  return cats.map((k) => {
+    const n = d.categorias[k];
+    const t = k.toLowerCase();
+    if (n === 1 || t.indexOf('sin ') === 0) return n + ' ' + t;
+    const palabras = t.split(' ');   // "ternero macho" → "terneros macho"
+    palabras[0] = plural(palabras[0]);
+    return n + ' ' + palabras.join(' ');
+  }).join(', ');
+}
+
 /** Deja los consumos "SAN-" del período igual a lo que mandó la estancia. */
 function aplicarConsumosEstancia_(ss, insumos, body) {
   const ahora = new Date();
@@ -209,13 +225,14 @@ function aplicarConsumosEstancia_(ss, insumos, body) {
     else { errores.push(i.nombre + ': se aplicó en ' + unidad + ' y el producto se cuenta en ' + (i.unidadContenido || 'unidades')); return; }
     if (!inicio[i.nombre] || fecha < inicio[i.nombre]) return;   // antes del stock inicial
     const id = PREFIJO_ESTANCIA + fecha + '-' + i.nombre;
-    const d = deseados[id] || (deseados[id] = { fecha, insumo: i, cantidad: 0, total: 0, animales: 0, unidad });
+    const d = deseados[id] || (deseados[id] = { fecha, insumo: i, cantidad: 0, total: 0, animales: 0, categorias: {}, unidad });
     d.cantidad += cant;
     d.total += total;
     d.animales += Number(c.animales) || 0;
+    Object.keys(c.categorias || {}).forEach((k) => { d.categorias[k] = (d.categorias[k] || 0) + (Number(c.categorias[k]) || 0); });
   });
   const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const notaDe = (d) => miles(d.total) + ' ' + d.unidad + ' · ' + d.animales + (d.animales === 1 ? ' animal' : ' animales');
+  const notaDe = (d) => miles(d.total) + ' ' + d.unidad + ' · ' + textoAnimales_(d);
   const r3 = (n) => Math.round(n * 1000) / 1000;
 
   const sh = ss.getSheetByName('Movimientos');
